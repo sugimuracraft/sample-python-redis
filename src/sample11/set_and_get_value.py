@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import logging
 from redis.sentinel import Sentinel
 from ..logger import init_logging
@@ -13,9 +14,10 @@ if __name__ == "__main__":
     )
 
     # masterに書き込み
+    now = datetime.now(tz=timezone.utc)
     master = sentinel.master_for("mycache", socket_timeout=0.5)
-    master.set("foo", "bar")
+    master.set("last_updated", now.isoformat())
 
     # replicaから読み込み
     replica = sentinel.slave_for("mycache", socket_timeout=0.5)
-    logger.debug(replica.get("foo").decode())  # => 'bar'
+    logger.debug(replica.get("last_updated").decode())

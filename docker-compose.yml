@@ -1,31 +1,56 @@
 services:
+  # スタンドアロン
   redis-standalone:
     image: redis:8
-  redis1-for-cluster:
+
+  # Master-Replicas 環境
+  redis1-node:
     image: redis:8
     command: ["redis-server", "--appendonly", "yes", "--port", "6379"]
-  redis2-for-cluster:
+  redis2-node:
     image: redis:8
-    command: ["redis-server", "--replicaof", "redis1-for-cluster", "6379"]
-  redis3-for-cluster:
+    command: ["redis-server", "--replicaof", "redis1-node", "6379"]
+  redis3-node:
     image: redis:8
-    command: ["redis-server", "--replicaof", "redis1-for-cluster", "6379"]
+    command: ["redis-server", "--replicaof", "redis1-node", "6379"]
   redis-sentinel1:
     build:
       context: .
       dockerfile: docker/redis-sentinel/Dockerfile
     depends_on:
-      - redis1-for-cluster
-      - redis2-for-cluster
-      - redis3-for-cluster
+      - redis1-node
+      - redis2-node
+      - redis3-node
   redis-sentinel2:
     build:
       context: .
       dockerfile: docker/redis-sentinel/Dockerfile
     depends_on:
-      - redis1-for-cluster
-      - redis2-for-cluster
-      - redis3-for-cluster
+      - redis1-node
+      - redis2-node
+      - redis3-node
+
+  # Multi-Masters 環境
+  redis1-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+  redis2-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+  redis3-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+  redis4-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+  redis5-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+  redis6-cluster:
+    image: redis:8
+    command: ["redis-server", "--cluster-enabled", "yes"]
+
+  # Python実行環境
   app:
     build:
       context: .
@@ -36,3 +61,10 @@ services:
     depends_on:
       - redis-standalone
       - redis-sentinel1
+      - redis-sentinel2
+      - redis1-cluster
+      - redis2-cluster
+      - redis3-cluster
+      - redis4-cluster
+      - redis5-cluster
+      - redis6-cluster

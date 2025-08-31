@@ -3,6 +3,9 @@ ENV PYTHONUNBUFFERED 1
 
 RUN mkdir /opt/app
 WORKDIR /opt/app
+
+RUN apt update && apt install -y redis-tools
+
 # ADD requirements.lock /opt/app/
 ADD requirements.txt /opt/app/
 RUN pip install --upgrade pip
