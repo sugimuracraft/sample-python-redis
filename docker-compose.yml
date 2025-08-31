@@ -1,17 +1,38 @@
 services:
-  redis:
+  redis-standalone:
     image: redis:8
-    ports:
-      - '${REDIS_EXPOSE_PORT:-16379}:6379'
+  redis1-for-cluster:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--port", "6379"]
+  redis2-for-cluster:
+    image: redis:8
+    command: ["redis-server", "--replicaof", "redis1-for-cluster", "6379"]
+  redis3-for-cluster:
+    image: redis:8
+    command: ["redis-server", "--replicaof", "redis1-for-cluster", "6379"]
+  redis-sentinel1:
+    build:
+      context: .
+      dockerfile: docker/redis-sentinel/Dockerfile
+    depends_on:
+      - redis1-for-cluster
+      - redis2-for-cluster
+      - redis3-for-cluster
+  redis-sentinel2:
+    build:
+      context: .
+      dockerfile: docker/redis-sentinel/Dockerfile
+    depends_on:
+      - redis1-for-cluster
+      - redis2-for-cluster
+      - redis3-for-cluster
   app:
     build:
       context: .
       dockerfile: docker/app/Dockerfile
-    # command: python3 app/manage.py runserver 0.0.0.0:8000
-    command: sleep infinity
     volumes:
       - .:/opt/app
-    ports:
-      - '${APP_EXPOSE_PORT:-18000}:8000'
+    command: sleep infinity
     depends_on:
-      - redis
+      - redis-standalone
+      - redis-sentinel1

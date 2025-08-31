@@ -7,7 +7,7 @@ from ..logger import init_logging
 init_logging()
 logger = logging.getLogger("sample03")
 
-r = redis.Redis(host="redis", port=6379, db=0)
+r = redis.Redis(host="redis-standalone", port=6379, db=0)
 
 
 def get_daily_active_users():

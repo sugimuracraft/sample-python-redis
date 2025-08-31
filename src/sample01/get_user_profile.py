@@ -11,10 +11,10 @@ from .utils import fetch_from_database
 init_logging()
 logger = logging.getLogger("sample01")
 
+r = redis.Redis(host="redis-standalone", port=6379, db=0)
+
 
 def get_user_profile(id: int):
-    r = redis.Redis(host="redis", port=6379, db=0)
-
     # キャッシュから取得を試行
     cache_key = f"user_profile:{id}"
     cached_data = r.get(cache_key)

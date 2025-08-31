@@ -9,10 +9,10 @@ from ..logger import init_logging
 init_logging()
 logger = logging.getLogger("sample02")
 
+r = redis.Redis(host="redis-standalone", port=6379, db=0)
+
 
 def get_session(session_id: str):
-    r = redis.Redis(host="redis", port=6379, db=0)
-
     session_key = f"session:{session_id}"
     session_data = r.get(session_key)
 
