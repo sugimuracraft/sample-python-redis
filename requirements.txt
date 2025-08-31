@@ -1,0 +1,5 @@
+python-json-logger
+redis
+
+# for development
+black

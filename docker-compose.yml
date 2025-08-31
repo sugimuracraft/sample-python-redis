@@ -1,0 +1,17 @@
+services:
+  redis:
+    image: redis:8
+    ports:
+      - '${REDIS_EXPOSE_PORT:-16379}:6379'
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    # command: python3 app/manage.py runserver 0.0.0.0:8000
+    command: sleep infinity
+    volumes:
+      - .:/opt/app
+    ports:
+      - '${APP_EXPOSE_PORT:-18000}:8000'
+    depends_on:
+      - redis
